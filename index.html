@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AktuaLearn — Pembelajaran Aktuator Mekatronika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cyan:#00D4FF;--cyan-dim:rgba(0,212,255,0.15);--cyan-glow:rgba(0,212,255,0.3);
+  --lime:#A8FF3E;--lime-dim:rgba(168,255,62,0.12);
+  --amber:#FFB800;--amber-dim:rgba(255,184,0,0.12);
+  --red:#FF4C6A;--red-dim:rgba(255,76,106,0.12);
+  --violet:#C084FC;--violet-dim:rgba(192,132,252,0.12);
+  --steel:#00C9A7;--steel-dim:rgba(0,201,167,0.12);
+  --bg:#0B0F1A;--bg2:#111827;--bg3:#1A2236;--bg4:#212D42;
+  --surface:#151C2C;--surface2:#1E2A3F;
+  --text:#E8EDF5;--text2:#8A9BB8;--text3:#4A5878;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --radius:12px;--radius-lg:18px;--radius-xl:24px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);--shadow-lg:0 8px 40px rgba(0,0,0,0.5);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* ── TOP BAR ── */
+.topbar{
+  height:56px;background:rgba(11,15,26,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--cyan),#0088CC);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 0 16px var(--cyan-glow)}
+.logo-name{font-size:14px;font-weight:800;color:var(--text);letter-spacing:-0.3px;white-space:nowrap}
+.logo-name span{color:var(--cyan)}
+.nav-pills{display:flex;gap:2px;background:var(--surface);padding:3px;border-radius:10px;border:1px solid var(--border)}
+.nav-btn{
+  background:transparent;border:none;color:var(--text2);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:600;
+  padding:5px 11px;border-radius:7px;cursor:pointer;
+  transition:all .2s cubic-bezier(.4,0,.2,1);letter-spacing:0.1px;white-space:nowrap}
+.nav-btn.active{background:var(--cyan);color:#0B0F1A;box-shadow:0 0 14px var(--cyan-glow)}
+.nav-btn:not(.active):hover{background:var(--bg4);color:var(--text)}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page-inner{max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+
+/* ── BERANDA HERO (redesign) ── */
+.hero-wrap{margin-bottom:2rem;position:relative}
+
+/* Ambient grid background */
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%)}
+
+/* Glowing orbs */
+.hero-orb1{
+  position:absolute;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,0.12) 0%,transparent 70%);
+  top:-80px;right:-60px;pointer-events:none;z-index:0;
+  animation:orbFloat1 8s ease-in-out infinite}
+.hero-orb2{
+  position:absolute;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(168,255,62,0.07) 0%,transparent 70%);
+  bottom:-40px;left:-20px;pointer-events:none;z-index:0;
+  animation:orbFloat2 10s ease-in-out infinite}
+@keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-20px,20px) scale(1.05)}}
+@keyframes orbFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(15px,-15px)}}
+
+.hero-inner{
+  position:relative;z-index:1;padding:3rem 2.5rem 2rem;
+  border:1px solid var(--border);border-radius:var(--radius-xl);
+  background:linear-gradient(135deg,rgba(21,28,44,0.9) 0%,rgba(17,24,39,0.95) 100%);
+  overflow:hidden}
+
+/* Top eyebrow line */
+.hero-eyebrow{
+  display:flex;align-items:center;gap:10px;margin-bottom:1.6rem}
+.eyebrow-line{height:1px;width:28px;background:linear-gradient(90deg,transparent,var(--cyan))}
+.eyebrow-text{
+  font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--cyan);font-family:'Space Mono',monospace}
+.eyebrow-badge{
+  margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(168,255,62,0.08);border:1px solid rgba(168,255,62,0.2);
+  color:var(--lime);font-size:9.5px;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:0.5px}
+.eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--lime);
+  animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.hero-title{
+  font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-1.5px;
+  color:var(--text);margin-bottom:1rem}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(90deg,var(--cyan) 0%,#60E0FF 40%,var(--lime) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200% 100%;
+  animation:shimmer 4s linear infinite}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+.hero-desc{
+  font-size:14px;color:var(--text2);line-height:1.8;max-width:480px;margin-bottom:2rem}
+.hero-desc strong{color:var(--text);font-weight:600}
+
+/* CTA row */
+.hero-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cta-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--cyan),#0099CC);color:#0B0F1A;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;
+  padding:10px 22px;border-radius:10px;border:none;cursor:pointer;
+  box-shadow:0 0 24px rgba(0,212,255,0.3);transition:all .2s;letter-spacing:0.2px}
+.cta-primary:hover{box-shadow:0 0 36px rgba(0,212,255,0.5);transform:translateY(-1px)}
+.cta-secondary{
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;
+  border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;
+  transition:color .2s;padding:0}
+.cta-secondary:hover{color:var(--text)}
+.cta-arrow{transition:transform .2s}
+.cta-secondary:hover .cta-arrow{transform:translateX(4px)}
+
+/* Floating chips (tech tags) */
+.hero-chips{
+  position:absolute;right:2rem;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.hero-chips-mobile{display:none}
+@media(max-width:600px){
+  .hero-chips{display:none}
+  .hero-chips-mobile{
+    display:flex;flex-wrap:wrap;gap:7px;
+    margin-top:1.4rem;pointer-events:none}
+}
+.h-chip{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;padding:7px 12px;backdrop-filter:blur(4px);
+  animation:chipFloat var(--d,6s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.h-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.h-chip-label{font-size:10.5px;font-weight:700;color:var(--text2);white-space:nowrap;font-family:'Space Mono',monospace}
+
+/* ── STATS — redesign as horizontal feature bar ── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  overflow:hidden;margin-bottom:2rem;
+  background:var(--surface)}
+.stat-item{
+  padding:1.4rem 1.2rem;position:relative;cursor:default;
+  transition:background .2s}
+.stat-item:not(:last-child){border-right:1px solid var(--border)}
+.stat-item:hover{background:var(--surface2)}
+.stat-icon{font-size:18px;margin-bottom:.5rem}
+.stat-num{
+  font-size:30px;font-weight:800;letter-spacing:-1.5px;
+  font-family:'Space Mono',monospace;line-height:1;margin-bottom:4px}
+.stat-desc{font-size:11px;color:var(--text2);font-weight:600;line-height:1.4;letter-spacing:0.2px}
+.stat-bar-fill{
+  position:absolute;bottom:0;left:0;height:2px;
+  border-radius:0;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+.sec-head{
+  font-size:12.5px;font-weight:700;color:var(--text2);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;letter-spacing:0.5px;text-transform:uppercase}
+.sec-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);margin-left:4px}
+
+/* Topic cards on home */
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:2rem}
+.t-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:1.4rem;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.t-card::after{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;
+  background:radial-gradient(ellipse at 50% 0%,var(--card-glow,rgba(0,212,255,0.06)),transparent 70%)}
+.t-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:var(--shadow-lg)}
+.t-card:hover::after{opacity:1}
+.t-card:hover{border-color:var(--card-border,rgba(0,212,255,0.3))}
+.t-card-icon{
+  width:48px;height:48px;border-radius:14px;margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  border:1px solid var(--border)}
+.t-card-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:5px;letter-spacing:-0.2px}
+.t-card-desc{font-size:12px;color:var(--text2);line-height:1.55}
+.t-card-level{
+  position:absolute;top:14px;right:14px;font-size:9.5px;font-weight:700;
+  padding:3px 9px;border-radius:100px;letter-spacing:0.4px}
+.lv-basic{background:rgba(0,212,255,0.12);color:var(--cyan);border:1px solid rgba(0,212,255,0.2)}
+.lv-mid{background:rgba(168,255,62,0.12);color:var(--lime);border:1px solid rgba(168,255,62,0.2)}
+.lv-adv{background:rgba(255,184,0,0.12);color:var(--amber);border:1px solid rgba(255,184,0,0.2)}
+
+/* ── MATERI LIST ── */
+.materi-topics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:1.5rem}
+
+/* ── TOPIC DETAIL ── */
+.back-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);font-size:12.5px;font-weight:600;
+  padding:7px 14px;border-radius:9px;cursor:pointer;margin-bottom:1.5rem;
+  transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif}
+.back-btn:hover{color:var(--text);border-color:var(--border2);background:var(--bg4)}
+
+.topic-header{display:flex;align-items:center;gap:14px;margin-bottom:1.5rem}
+.topic-header .th-icon{font-size:30px;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--border)}
+.topic-header h2{font-size:22px;font-weight:800;letter-spacing:-0.6px}
+.topic-header .th-sub{font-size:12.5px;color:var(--text2);margin-top:3px}
+
+/* Simulation box */
+.sim-box{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  overflow:hidden;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.sim-header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:.75rem 1.25rem;display:flex;align-items:center;gap:8px}
+.sim-dot{width:8px;height:8px;border-radius:50%}
+.sim-title{font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:1px;text-transform:uppercase}
+.sim-body{padding:1.5rem}
+
+/* Slider */
+.ctrl-label{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;letter-spacing:0.5px;text-transform:uppercase}
+.ctrl-val{color:var(--cyan);font-family:'Space Mono',monospace;font-size:13px}
+input[type=range]{
+  width:100%;height:5px;border-radius:3px;outline:none;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background:linear-gradient(90deg,var(--cyan) var(--pct,50%),var(--bg4) var(--pct,50%));
+  margin-bottom:1.2rem}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);cursor:pointer;
+  box-shadow:0 0 10px var(--cyan-glow);border:2px solid var(--bg)}
+
+/* Canvas / SVG area */
+.sim-canvas{
+  background:var(--bg3);border-radius:12px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;
+  min-height:160px;position:relative;overflow:hidden}
+.sim-caption{font-size:11.5px;color:var(--text3);text-align:center;line-height:1.6}
+
+/* Step buttons */
+.step-btns{display:flex;gap:10px;justify-content:center;margin-bottom:1.25rem}
+.step-btn{
+  background:var(--surface2);border:1.5px solid var(--border2);
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;font-weight:700;padding:9px 22px;border-radius:10px;cursor:pointer;
+  transition:all .18s;display:flex;align-items:center;gap:8px}
+.step-btn:hover{background:var(--bg4);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px var(--cyan-dim)}
+.step-btn:active{transform:scale(.97)}
+
+/* Valve button */
+.valve-btn{
+  display:block;width:100%;max-width:220px;margin:0 auto 1.25rem;
+  background:var(--surface2);border:1.5px solid var(--border2);
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;font-weight:700;padding:11px 28px;border-radius:12px;cursor:pointer;
+  transition:all .2s;text-align:center;user-select:none}
+.valve-btn.active{background:var(--lime-dim);border-color:var(--lime);color:var(--lime);box-shadow:0 0 16px rgba(168,255,62,0.2)}
+.valve-btn:not(.active):hover{border-color:var(--border2);background:var(--bg4)}
+
+/* Lift btn */
+.lift-btn{
+  display:block;width:100%;max-width:260px;margin:0 auto 1.25rem;
+  background:var(--surface2);border:1.5px solid var(--border2);
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;font-weight:700;padding:11px 28px;border-radius:12px;cursor:pointer;
+  transition:all .2s;text-align:center}
+.lift-btn:hover{background:var(--amber-dim);border-color:var(--amber);color:var(--amber);box-shadow:0 0 16px rgba(255,184,0,0.2)}
+
+/* Materi text blocks */
+.mat-block{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:1.25rem;margin-bottom:1.2rem}
+.mat-block h3{font-size:14.5px;font-weight:800;color:var(--text);margin-bottom:.6rem;letter-spacing:-0.2px}
+.mat-block p{font-size:13px;color:var(--text2);line-height:1.75}
+
+.formula-block{
+  background:var(--bg);border-radius:10px;padding:1rem 1.2rem;
+  border:1px solid var(--border);border-left:3px solid var(--cyan);margin:10px 0}
+.formula-block .f-label{font-size:9.5px;font-weight:700;color:var(--cyan);letter-spacing:1.5px;margin-bottom:5px;text-transform:uppercase}
+.formula-block .f-eq{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#A8D8FF}
+.formula-block .f-note{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.5}
+
+.tip-row{
+  display:flex;gap:12px;background:rgba(168,255,62,0.06);
+  border:1px solid rgba(168,255,62,0.15);border-radius:12px;
+  padding:12px 14px;margin-top:1rem}
+.tip-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.tip-txt{font-size:12.5px;color:#C5E890;line-height:1.6}
+.tip-txt strong{color:var(--lime);font-weight:700}
+
+.comp-grid{display:grid;gap:8px;margin-top:.6rem}
+.comp-row{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;
+  background:var(--bg);border-radius:10px;border:1px solid var(--border)}
+.comp-sym{
+  width:38px;height:38px;background:var(--surface);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-family:'Space Mono',monospace;color:var(--cyan);
+  font-weight:700;flex-shrink:0;border:1px solid var(--border)}
+.comp-info .cn{font-size:12.5px;font-weight:700;color:var(--text)}
+.comp-info .cd{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ── QUIZ ── */
+.quiz-wrap{max-width:620px;margin:0 auto}
+.quiz-start-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:2.5rem 2rem;text-align:center;box-shadow:var(--shadow)}
+.quiz-start-card .q-emoji{font-size:52px;margin-bottom:14px;filter:drop-shadow(0 4px 12px rgba(0,212,255,.25))}
+.quiz-start-card h2{font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px}
+.quiz-start-card p{font-size:13px;color:var(--text2);margin-bottom:1.75rem}
+.info-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.75rem}
+.info-chip{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+.info-chip .cv{font-size:22px;font-weight:800;color:var(--cyan);font-family:'Space Mono',monospace}
+.info-chip .cl{font-size:11px;color:var(--text2);margin-top:4px;font-weight:600}
+
+.progress-bar{background:var(--bg4);border-radius:100px;height:6px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--cyan-glow)}
+
+.question-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1.6rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.q-label{font-size:10.5px;font-weight:800;color:var(--cyan);letter-spacing:1.2px;margin-bottom:10px}
+.q-text{font-size:15px;font-weight:700;color:var(--text);line-height:1.65;margin-bottom:1.4rem;letter-spacing:-0.2px}
+.q-opts{display:grid;gap:9px}
+.q-opt{
+  background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;
+  padding:12px 15px;font-size:13.5px;font-weight:500;color:var(--text);
+  cursor:pointer;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+  display:flex;align-items:center;gap:12px;width:100%}
+.q-opt:hover{border-color:var(--cyan);background:var(--cyan-dim);color:var(--cyan)}
+.q-opt.correct{border-color:var(--lime);background:var(--lime-dim);color:var(--lime)}
+.q-opt.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red)}
+.opt-circle{
+  width:26px;height:26px;border-radius:50%;background:var(--bg4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;flex-shrink:0;transition:all .18s;letter-spacing:0}
+.q-opt:hover .opt-circle{background:var(--cyan);color:#0B0F1A}
+.q-opt.correct .opt-circle{background:var(--lime);color:#0B0F1A}
+.q-opt.wrong .opt-circle{background:var(--red);color:white}
+
+.quiz-nav{display:flex;gap:10px;justify-content:flex-end}
+.btn{
+  padding:10px 22px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;border:none;
+  transition:all .18s cubic-bezier(.4,0,.2,1);letter-spacing:0.1px}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),#0090D0);color:#0B0F1A;box-shadow:0 2px 14px var(--cyan-glow)}
+.btn-primary:hover{box-shadow:0 4px 22px var(--cyan-glow);transform:translateY(-1px)}
+.btn-outline{background:var(--surface2);color:var(--text);border:1.5px solid var(--border);box-shadow:none}
+.btn-outline:hover{background:var(--bg4);border-color:var(--border2)}
+
+.feedback-box{
+  display:flex;gap:12px;background:var(--cyan-dim);
+  border:1px solid rgba(0,212,255,0.2);border-radius:12px;
+  padding:12px 14px;margin-bottom:1rem}
+.fb-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.fb-txt{font-size:12.5px;color:#A8E4F5;line-height:1.6}
+
+/* Result */
+.result-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:2.5rem 2rem;
+  text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.result-card::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%,rgba(0,212,255,0.07),transparent 60%)}
+.result-trophy{font-size:54px;margin-bottom:10px;filter:drop-shadow(0 4px 16px rgba(255,184,0,.3))}
+.result-score{
+  font-size:64px;font-weight:800;font-family:'Space Mono',monospace;
+  line-height:1;letter-spacing:-3px;
+  background:linear-gradient(135deg,var(--cyan),var(--lime));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-lbl{font-size:13.5px;color:var(--text2);margin-top:6px;margin-bottom:1.5rem;font-weight:500}
+.result-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.5rem}
+.result-item{background:var(--bg3);border-radius:12px;padding:12px;border:1px solid var(--border)}
+.ri-val{font-size:24px;font-weight:800;font-family:'Space Mono',monospace}
+.ri-key{font-size:11px;color:var(--text2);margin-top:3px;font-weight:600}
+.ri-green{color:var(--lime)}.ri-red{color:var(--red)}
+.result-msg{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.6}
+
+/* ── GLOSARIUM ── */
+.glos-hero{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:1.75rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.glos-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 80% 50%,rgba(192,132,252,0.07),transparent 60%)}
+.glos-tag{display:inline-flex;align-items:center;gap:6px;background:var(--violet-dim);
+  border:1px solid rgba(192,132,252,0.25);color:var(--violet);
+  font-size:10.5px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:12px;letter-spacing:0.8px}
+.glos-hero h2{font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:5px}
+.glos-hero p{font-size:13px;color:var(--text2)}
+
+.glos-search{
+  width:100%;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;padding:10px 16px;
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;
+  outline:none;margin-bottom:1rem;transition:border-color .18s}
+.glos-search:focus{border-color:rgba(192,132,252,0.4)}
+.glos-search::placeholder{color:var(--text3)}
+
+.glos-list{display:grid;gap:7px}
+.glos-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:border-color .18s}
+.glos-item:hover{border-color:rgba(192,132,252,0.3)}
+.glos-item.open{border-color:rgba(192,132,252,0.35)}
+.gi-head{
+  padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.gi-term{font-size:13.5px;font-weight:700;color:var(--text)}
+.gi-abbr{font-size:11px;color:var(--violet);font-family:'Space Mono',monospace;margin-left:8px;font-weight:700}
+.gi-arrow{color:var(--text3);font-size:14px;transition:transform .2s;flex-shrink:0}
+.glos-item.open .gi-arrow{transform:rotate(90deg);color:var(--violet)}
+.gi-def{display:none;padding:0 16px 13px;font-size:12.5px;color:var(--text2);line-height:1.7;border-top:1px solid var(--border)}
+.glos-item.open .gi-def{display:block}
+
+/* ── QUICK FORMULA TAB (in materi) ── */
+.formula-tabs-nav{display:flex;gap:0;background:var(--bg3);border-radius:10px 10px 0 0;overflow:hidden;border:1px solid var(--border);border-bottom:none}
+.ftab{flex:1;padding:9px 6px;text-align:center;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;transition:all .18s;border-bottom:2px solid transparent}
+.ftab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:var(--surface)}
+.ftab:not(.active):hover{color:var(--text);background:var(--bg4)}
+.formula-tabs-body{background:var(--surface);border:1px solid var(--border);border-radius:0 0 10px 10px;padding:1.2rem;margin-bottom:1.5rem}
+.ftab-pane{display:none}
+.ftab-pane.active{display:block}
+
+/* Animate spinner in topbar */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-anim{animation:spin 2s linear infinite}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:500px){
+  .topbar{padding:0 .75rem;gap:8px}
+  .logo-icon{width:28px;height:28px;font-size:14px;flex-shrink:0}
+  .logo-name{font-size:11px}
+  .nav-btn{font-size:10.5px;padding:5px 8px}
+  .nav-pills{padding:3px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo" onclick="showPage('beranda',document.querySelector('.nav-btn'))">
+    <div class="logo-icon">⚙</div>
+    <div class="logo-name">mechatronic <span>actuators</span></div>
+  </div>
+  <div class="nav-pills">
+    <button class="nav-btn active" onclick="showPage('beranda',this)">Beranda</button>
+    <button class="nav-btn" onclick="showPage('materi',this)">Materi</button>
+    <button class="nav-btn" onclick="showPage('quiz',this)">Quiz</button>
+    <button class="nav-btn" onclick="showPage('glosarium',this)">Glosarium</button>
+  </div>
+</div>
+
+<!-- =================== BERANDA =================== -->
+<div class="page active" id="page-beranda">
+  <div class="page-inner">
+    <!-- HERO -->
+    <div class="hero-wrap">
+      <div class="hero-orb1"></div>
+      <div class="hero-orb2"></div>
+      <div class="hero-grid"></div>
+      <div class="hero-inner">
+        <!-- Eyebrow -->
+        <div class="hero-eyebrow">
+          <div class="eyebrow-line"></div>
+          <div class="eyebrow-text">Mekatronika Dasar</div>
+          <div class="eyebrow-badge"><div class="eyebrow-dot"></div>Interaktif</div>
+        </div>
+        <!-- Title -->
+        <h1 class="hero-title">
+          Aktuator dalam
+          <span class="line2">Mekatronika</span>
+        </h1>
+        <!-- Desc -->
+        <p class="hero-desc">Pahami cara kerja <strong>Motor DC, Servo, Stepper, Pneumatik,</strong> dan <strong>Hidrolik</strong> melalui simulasi visual langsung di browsermu — tanpa instalasi apa pun.</p>
+        <!-- CTA -->
+        <div class="hero-cta">
+          <button class="cta-primary" onclick="showPage('materi',document.querySelectorAll('.nav-btn')[1])">
+            Mulai Belajar <span>→</span>
+          </button>
+          <button class="cta-secondary" onclick="showPage('quiz',document.querySelectorAll('.nav-btn')[2])">
+            Coba Quiz <span class="cta-arrow">›</span>
+          </button>
+        </div>
+        <!-- Mobile chips row -->
+        <div class="hero-chips-mobile">
+          <div class="h-chip"><div class="h-chip-dot" style="background:var(--cyan)"></div><div class="h-chip-label">Motor DC</div></div>
+          <div class="h-chip"><div class="h-chip-dot" style="background:var(--lime)"></div><div class="h-chip-label">Servo</div></div>
+          <div class="h-chip"><div class="h-chip-dot" style="background:var(--amber)"></div><div class="h-chip-label">Stepper</div></div>
+          <div class="h-chip"><div class="h-chip-dot" style="background:var(--red)"></div><div class="h-chip-label">Pneumatik</div></div>
+          <div class="h-chip"><div class="h-chip-dot" style="background:var(--violet)"></div><div class="h-chip-label">Hidrolik</div></div>
+        </div>
+        <!-- Floating tech chips -->
+        <div class="hero-chips">
+          <div class="h-chip" style="--d:7s;--dl:0s">
+            <div class="h-chip-dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></div>
+            <div class="h-chip-label">Motor DC</div>
+          </div>
+          <div class="h-chip" style="--d:8s;--dl:1s">
+            <div class="h-chip-dot" style="background:var(--lime);box-shadow:0 0 8px var(--lime)"></div>
+            <div class="h-chip-label">Servo</div>
+          </div>
+          <div class="h-chip" style="--d:6s;--dl:0.5s">
+            <div class="h-chip-dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></div>
+            <div class="h-chip-label">Stepper</div>
+          </div>
+          <div class="h-chip" style="--d:9s;--dl:1.5s">
+            <div class="h-chip-dot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></div>
+            <div class="h-chip-label">Pneumatik</div>
+          </div>
+          <div class="h-chip" style="--d:7.5s;--dl:2s">
+            <div class="h-chip-dot" style="background:var(--violet);box-shadow:0 0 8px var(--violet)"></div>
+            <div class="h-chip-label">Hidrolik</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-icon">📦</div>
+        <div class="stat-num" style="color:var(--cyan)">5</div>
+        <div class="stat-desc">Topik Aktuator</div>
+        <div class="stat-bar-fill" style="background:var(--cyan);width:100%"></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-num" style="color:var(--lime)">10</div>
+        <div class="stat-desc">Soal Latihan</div>
+        <div class="stat-bar-fill" style="background:var(--lime);width:100%"></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">📘</div>
+        <div class="stat-num" style="color:var(--violet)">30+</div>
+        <div class="stat-desc">Istilah Teknis</div>
+        <div class="stat-bar-fill" style="background:var(--violet);width:100%"></div>
+      </div>
+    </div>
+
+    <div class="sec-head"><span>📌</span> Pilih Topik Pembelajaran</div>
+    <div class="topic-grid">
+      <div class="t-card" style="--card-glow:rgba(0,212,255,0.08);--card-border:rgba(0,212,255,0.3)" onclick="openTopic('motordc')">
+        <div class="t-card-level lv-basic">Topik 1</div>
+        <div class="t-card-icon" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.2)">🔄</div>
+        <div class="t-card-title">Motor DC</div>
+        <div class="t-card-desc">Rotasi berkelanjutan &amp; kontrol kecepatan PWM</div>
+      </div>
+      <div class="t-card" style="--card-glow:rgba(168,255,62,0.06);--card-border:rgba(168,255,62,0.3)" onclick="openTopic('servo')">
+        <div class="t-card-level lv-mid">Topik 2</div>
+        <div class="t-card-icon" style="background:rgba(168,255,62,0.1);border-color:rgba(168,255,62,0.2)">🦾</div>
+        <div class="t-card-title">Motor Servo</div>
+        <div class="t-card-desc">Kendali posisi dan sudut yang sangat presisi</div>
+      </div>
+      <div class="t-card" style="--card-glow:rgba(255,184,0,0.06);--card-border:rgba(255,184,0,0.3)" onclick="openTopic('stepper')">
+        <div class="t-card-level lv-mid">Topik 3</div>
+        <div class="t-card-icon" style="background:rgba(255,184,0,0.1);border-color:rgba(255,184,0,0.2)">⚙️</div>
+        <div class="t-card-title">Motor Stepper</div>
+        <div class="t-card-desc">Pergerakan berundak per-langkah (step)</div>
+      </div>
+      <div class="t-card" style="--card-glow:rgba(255,76,106,0.06);--card-border:rgba(255,76,106,0.3)" onclick="openTopic('pneumatik')">
+        <div class="t-card-level lv-mid">Topik 4</div>
+        <div class="t-card-icon" style="background:rgba(255,76,106,0.1);border-color:rgba(255,76,106,0.2)">💨</div>
+        <div class="t-card-title">Pneumatik &amp; Solenoid</div>
+        <div class="t-card-desc">Aktuator linear cepat berbasis udara/elektromagnet</div>
+      </div>
+      <div class="t-card" style="--card-glow:rgba(192,132,252,0.06);--card-border:rgba(192,132,252,0.3)" onclick="openTopic('hidrolik')">
+        <div class="t-card-level lv-adv">Topik 5</div>
+        <div class="t-card-icon" style="background:rgba(192,132,252,0.1);border-color:rgba(192,132,252,0.2)">🔱</div>
+        <div class="t-card-title">Sistem Hidrolik</div>
+        <div class="t-card-desc">Tenaga masif dengan fluida bertekanan tinggi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MATERI =================== -->
+<div class="page" id="page-materi">
+  <div class="page-inner">
+
+    <!-- List view -->
+    <div id="materi-list">
+      <div class="sec-head" style="margin-bottom:1rem"><span>📖</span> Semua Materi Aktuator</div>
+      <div class="materi-topics">
+        <div class="t-card" style="--card-glow:rgba(0,212,255,0.08);--card-border:rgba(0,212,255,0.3)" onclick="openTopic('motordc')">
+          <div class="t-card-level lv-basic">Topik 1</div>
+          <div class="t-card-icon" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.2)">🔄</div>
+          <div class="t-card-title">Motor DC</div>
+          <div class="t-card-desc">Rotasi berkelanjutan &amp; kontrol kecepatan PWM</div>
+        </div>
+        <div class="t-card" style="--card-glow:rgba(168,255,62,0.06);--card-border:rgba(168,255,62,0.3)" onclick="openTopic('servo')">
+          <div class="t-card-level lv-mid">Topik 2</div>
+          <div class="t-card-icon" style="background:rgba(168,255,62,0.1);border-color:rgba(168,255,62,0.2)">🦾</div>
+          <div class="t-card-title">Motor Servo</div>
+          <div class="t-card-desc">Kendali posisi dan sudut yang sangat presisi</div>
+        </div>
+        <div class="t-card" style="--card-glow:rgba(255,184,0,0.06);--card-border:rgba(255,184,0,0.3)" onclick="openTopic('stepper')">
+          <div class="t-card-level lv-mid">Topik 3</div>
+          <div class="t-card-icon" style="background:rgba(255,184,0,0.1);border-color:rgba(255,184,0,0.2)">⚙️</div>
+          <div class="t-card-title">Motor Stepper</div>
+          <div class="t-card-desc">Pergerakan berundak per-langkah (step)</div>
+        </div>
+        <div class="t-card" style="--card-glow:rgba(255,76,106,0.06);--card-border:rgba(255,76,106,0.3)" onclick="openTopic('pneumatik')">
+          <div class="t-card-level lv-mid">Topik 4</div>
+          <div class="t-card-icon" style="background:rgba(255,76,106,0.1);border-color:rgba(255,76,106,0.2)">💨</div>
+          <div class="t-card-title">Pneumatik &amp; Solenoid</div>
+          <div class="t-card-desc">Aktuator linear cepat berbasis udara/elektromagnet</div>
+        </div>
+        <div class="t-card" style="--card-glow:rgba(192,132,252,0.06);--card-border:rgba(192,132,252,0.3)" onclick="openTopic('hidrolik')">
+          <div class="t-card-level lv-adv">Topik 5</div>
+          <div class="t-card-icon" style="background:rgba(192,132,252,0.1);border-color:rgba(192,132,252,0.2)">🔱</div>
+          <div class="t-card-title">Sistem Hidrolik</div>
+          <div class="t-card-desc">Tenaga masif dengan fluida bertekanan tinggi</div>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-top:1rem"><span>⚡</span> Rumus Cepat Aktuator</div>
+      <div class="formula-tabs-nav">
+        <button class="ftab active" onclick="switchFTab(this,'ft1')">Daya & Torsi</button>
+        <button class="ftab" onclick="switchFTab(this,'ft2')">PWM & Servo</button>
+        <button class="ftab" onclick="switchFTab(this,'ft3')">Fluida</button>
+      </div>
+      <div class="formula-tabs-body">
+        <div class="ftab-pane active" id="ft1">
+          <div class="formula-block"><div class="f-label">DAYA MEKANIK</div><div class="f-eq">P = τ × ω</div><div class="f-note">P = daya (Watt), τ = torsi (Nm), ω = kecepatan sudut (rad/s)</div></div>
+          <div class="formula-block"><div class="f-label">TORSI MOTOR</div><div class="f-eq">τ = F × r</div><div class="f-note">F = gaya (Newton), r = jari-jari (meter)</div></div>
+          <div class="formula-block"><div class="f-label">KECEPATAN SUDUT</div><div class="f-eq">ω = 2π × n / 60</div><div class="f-note">n = RPM (putaran per menit)</div></div>
+        </div>
+        <div class="ftab-pane" id="ft2">
+          <div class="formula-block"><div class="f-label">DUTY CYCLE PWM</div><div class="f-eq">D = t_on / T × 100%</div><div class="f-note">t_on = waktu aktif, T = periode sinyal</div></div>
+          <div class="formula-block"><div class="f-label">SINYAL SERVO (RC)</div><div class="f-eq">t_pulse = 1ms (0°) → 2ms (180°)</div><div class="f-note">Periode ulang: 20ms (50Hz). Sudut dikontrol lebar pulsa.</div></div>
+          <div class="formula-block"><div class="f-label">STEP SUDUT STEPPER</div><div class="f-eq">θ_step = 360° / (jumlah step)</div><div class="f-note">Stepper 200 step/putaran → θ_step = 1.8°/step</div></div>
+        </div>
+        <div class="ftab-pane" id="ft3">
+          <div class="formula-block"><div class="f-label">HUKUM PASCAL</div><div class="f-eq">P = F / A</div><div class="f-note">P = tekanan (Pa), F = gaya (N), A = luas piston (m²)</div></div>
+          <div class="formula-block"><div class="f-label">GAYA SILINDER HIDROLIK</div><div class="f-eq">F = P × A</div><div class="f-note">Semakin besar piston dan tekanan, semakin besar gaya dorong</div></div>
+          <div class="formula-block"><div class="f-label">DEBIT ALIRAN</div><div class="f-eq">Q = A × v</div><div class="f-note">Q = debit (m³/s), v = kecepatan fluida (m/s)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail view -->
+    <div id="topic-detail-view" style="display:none">
+      <button class="back-btn" onclick="closeTopic()">← Kembali ke Materi</button>
+      <div id="topic-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== QUIZ =================== -->
+<div class="page" id="page-quiz">
+  <div class="page-inner">
+    <div class="quiz-wrap">
+
+      <!-- Start -->
+      <div id="quiz-start">
+        <div class="quiz-start-card">
+          <div class="q-emoji">🎯</div>
+          <h2>Quiz Aktuator</h2>
+          <p>Uji pemahaman kamu dengan 10 soal pilihan ganda acak</p>
+          <div class="info-chips">
+            <div class="info-chip"><div class="cv">10</div><div class="cl">Jumlah Soal</div></div>
+            <div class="info-chip"><div class="cv">4</div><div class="cl">Pilihan Jawaban</div></div>
+            <div class="info-chip"><div class="cv">~7</div><div class="cl">Menit</div></div>
+          </div>
+          <button class="btn btn-primary" style="font-size:14px;padding:12px 32px" onclick="startQuiz()">Mulai Quiz →</button>
+        </div>
+      </div>
+
+      <!-- Game -->
+      <div id="quiz-game" style="display:none">
+        <div class="progress-bar"><div class="progress-fill" id="qprogress" style="width:10%"></div></div>
+        <div class="question-card">
+          <div class="q-label" id="q-num">SOAL 1 / 10</div>
+          <div class="q-text" id="q-text"></div>
+          <div class="q-opts" id="q-opts"></div>
+        </div>
+        <div id="q-feedback" style="margin-bottom:1rem;display:none">
+          <div class="feedback-box"><div class="fb-ico">💡</div><div class="fb-txt" id="feedback-text"></div></div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-outline" onclick="prevQ()" id="btn-prev" style="display:none">← Prev</button>
+          <button class="btn btn-primary" onclick="nextQ()" id="btn-next">Berikutnya →</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="quiz-result" style="display:none">
+        <div class="result-card">
+          <div class="result-trophy">🏆</div>
+          <div class="result-score" id="r-score">80</div>
+          <div class="result-lbl">Nilai Kamu</div>
+          <div class="result-row">
+            <div class="result-item"><div class="ri-val ri-green" id="r-benar">-</div><div class="ri-key">✓ Benar</div></div>
+            <div class="result-item"><div class="ri-val ri-red" id="r-salah">-</div><div class="ri-key">✗ Salah</div></div>
+          </div>
+          <div class="result-msg" id="r-msg"></div>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn btn-outline" onclick="startQuiz()">Coba Lagi</button>
+            <button class="btn btn-primary" onclick="showPage('materi',document.querySelectorAll('.nav-btn')[1])">Belajar Lagi →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== GLOSARIUM =================== -->
+<div class="page" id="page-glosarium">
+  <div class="page-inner">
+    <div class="glos-hero">
+      <div class="glos-tag">REFERENSI TEKNIS</div>
+      <h2>📘 Glosarium Aktuator</h2>
+      <p>Kumpulan istilah teknis mekatronika yang wajib diketahui</p>
+    </div>
+    <input class="glos-search" type="text" id="glos-search" placeholder="🔍  Cari istilah..." oninput="filterGlos(this.value)">
+    <div class="glos-list" id="glossary-list"></div>
+  </div>
+</div>
+
+<script>
+/* ────────────────────────────────────────────
+   DATA
+──────────────────────────────────────────── */
+const quizData = [
+  {q:"Apa kepanjangan dari PWM yang digunakan untuk mengontrol kecepatan Motor DC?",opts:["Power Width Modulation","Pulse Width Modulation","Pulse Wave Management","Power Wave Modulation"],ans:1,exp:"PWM = Pulse Width Modulation. Sinyal ini mengatur berapa lama tegangan aktif (duty cycle) untuk mengontrol kecepatan motor."},
+  {q:"Berapakah lebar pulsa sinyal kontrol servo untuk posisi 0°?",opts:["0.5 ms","1 ms","1.5 ms","2 ms"],ans:1,exp:"Servo standar RC menggunakan pulsa 1ms untuk posisi 0°, 1.5ms untuk 90°, dan 2ms untuk 180°. Periode ulang sinyal adalah 20ms (50Hz)."},
+  {q:"Sebuah Motor Stepper memiliki 200 langkah per putaran. Berapakah sudut per langkahnya?",opts:["1.8°","3.6°","0.9°","2.4°"],ans:0,exp:"θ_step = 360° / 200 langkah = 1.8° per langkah. Ini adalah spesifikasi standar stepper motor yang umum di pasaran."},
+  {q:"Aktuator manakah yang cocok untuk gerakan posisi sangat presisi seperti lengan robot?",opts:["Motor DC","Sistem Hidrolik","Motor Servo","Pneumatik"],ans:2,exp:"Motor Servo menggunakan sistem closed-loop dengan encoder/potensiometer untuk mempertahankan posisi yang tepat, ideal untuk lengan robot."},
+  {q:"Hukum fisika apakah yang menjadi dasar kerja sistem Hidrolik?",opts:["Hukum Newton","Hukum Pascal","Hukum Archimedes","Hukum Bernoulli"],ans:1,exp:"Hukum Pascal menyatakan bahwa tekanan yang diberikan pada fluida akan diteruskan ke segala arah dengan besar yang sama. Ini memungkinkan fluida menghasilkan gaya besar."},
+  {q:"Apa keunggulan utama sistem Hidrolik dibandingkan Pneumatik?",opts:["Lebih cepat gerakannya","Lebih murah biayanya","Mampu menghasilkan gaya jauh lebih besar","Lebih mudah dipasang"],ans:2,exp:"Hidrolik menggunakan fluida (oli) yang tidak dapat dimampatkan sehingga mampu mentransfer gaya jauh lebih besar — bisa mencapai ratusan kN untuk aplikasi industri berat."},
+  {q:"Apa yang dimaksud 'Duty Cycle' pada sinyal PWM sebesar 75%?",opts:["Tegangan output 75% dari maksimum","Sinyal aktif 75% dari periode total","Frekuensi 75Hz","Motor berputar 75 RPM"],ans:1,exp:"Duty cycle 75% berarti sinyal berada dalam kondisi HIGH (aktif) selama 75% dari satu periode penuh. Semakin besar duty cycle, semakin tinggi kecepatan motor."},
+  {q:"Manakah karakteristik khas dari Motor Stepper?",opts:["Berputar sangat cepat tanpa batas","Bergerak patah-patah per langkah diskrit","Hanya bisa berputar satu arah","Tidak memerlukan driver elektronik"],ans:1,exp:"Motor Stepper bergerak dalam langkah-langkah diskrit. Setiap pulsa elektrik menyebabkan rotor bergerak tepat satu langkah, memberikan kontrol posisi terbuka (open-loop) yang akurat."},
+  {q:"Apa fungsi utama Solenoid dalam sistem Pneumatik?",opts:["Menghasilkan tekanan udara","Membuka dan menutup katup aliran udara","Mengukur kecepatan angin","Menyimpan energi udara bertekanan"],ans:1,exp:"Solenoid adalah aktuator elektromagnet yang berfungsi sebagai katup kontrol. Saat diberi arus, ia membuka/menutup aliran udara bertekanan ke silinder pneumatik."},
+  {q:"Satuan tekanan fluida dalam sistem Hidrolik yang umum digunakan adalah?",opts:["Watt (W)","Newton (N)","Bar atau PSI","Ampere (A)"],ans:2,exp:"Tekanan hidrolik diukur dalam Bar (sistem metrik) atau PSI (pounds per square inch, sistem imperial). 1 Bar ≈ 14.5 PSI ≈ 100.000 Pascal."}
+];
+
+const glossaryData = [
+  {term:"Aktuator",abbr:"",def:"Komponen yang mengubah sinyal energi (listrik, tekanan fluida, pneumatik) menjadi gerak mekanis. Merupakan 'otot' dari sistem mekatronika."},
+  {term:"PWM",abbr:"Pulse Width Modulation",def:"Teknik modulasi sinyal digital di mana lebar pulsa (duty cycle) diubah-ubah untuk mengatur nilai rata-rata tegangan yang diterima beban, seperti motor."},
+  {term:"Duty Cycle",abbr:"",def:"Persentase waktu sinyal berada dalam kondisi HIGH (aktif) dalam satu periode penuh. Duty cycle 100% berarti tegangan penuh, 0% berarti mati."},
+  {term:"Torsi",abbr:"τ (Tau)",def:"Gaya putar atau momen gaya yang dihasilkan motor. Satuannya Newton-meter (Nm). Hubungannya dengan daya: P = τ × ω."},
+  {term:"RPM",abbr:"Revolutions Per Minute",def:"Satuan kecepatan putar motor. Menunjukkan berapa kali poros motor berputar penuh dalam satu menit."},
+  {term:"Closed-Loop",abbr:"",def:"Sistem kontrol yang menggunakan umpan balik (feedback) dari sensor untuk membandingkan output aktual dengan nilai yang diinginkan, lalu melakukan koreksi otomatis."},
+  {term:"Encoder",abbr:"",def:"Sensor yang terpasang pada poros motor untuk mengukur posisi angular atau jumlah putaran. Data ini digunakan sistem closed-loop untuk kontrol presisi."},
+  {term:"Motor Servo",abbr:"",def:"Motor DC yang dilengkapi gearbox, encoder/potensiometer, dan kontroler internal. Mampu mempertahankan posisi sudut tertentu dengan presisi tinggi."},
+  {term:"Motor Stepper",abbr:"",def:"Motor yang bergerak dalam langkah-langkah diskrit. Posisi dikontrol open-loop berdasarkan hitungan pulsa, tanpa memerlukan sensor umpan balik."},
+  {term:"Holding Torque",abbr:"",def:"Torsi yang mampu dipertahankan oleh Motor Stepper untuk menahan poros tetap diam saat tidak ada sinyal langkah baru. Ini keunggulan stepper vs motor DC."},
+  {term:"Hukum Pascal",abbr:"",def:"Prinsip bahwa tekanan yang diberikan pada fluida tertutup akan diteruskan ke semua arah dengan besar yang sama. Dasar kerja sistem hidrolik."},
+  {term:"Pneumatik",abbr:"",def:"Sistem aktuasi yang memanfaatkan udara bertekanan untuk menghasilkan gerakan mekanis. Cepat, bersih, dan ringan, namun gaya relatif lebih kecil dari hidrolik."},
+  {term:"Hidrolik",abbr:"",def:"Sistem aktuasi yang menggunakan cairan (umumnya oli) bertekanan tinggi. Mampu menghasilkan gaya dorong yang sangat besar untuk beban berat."},
+  {term:"Solenoid",abbr:"",def:"Kumparan kawat berinti besi yang menghasilkan gaya magnet saat dialiri arus listrik. Digunakan sebagai katup kontrol atau aktuator linear sederhana."},
+  {term:"Silinder Pneumatik",abbr:"",def:"Aktuator linear yang digerakkan oleh udara bertekanan. Gerakan piston terjadi saat udara masuk, dan spring return membalikkan posisi saat tekanan dihilangkan."},
+  {term:"Silinder Hidrolik",abbr:"",def:"Aktuator linear yang digerakkan oleh tekanan fluida bertekanan tinggi. Mampu mengangkat beban ribuan kilogram dengan kecepatan yang dapat dikontrol."},
+  {term:"Open-Loop",abbr:"",def:"Sistem kontrol tanpa umpan balik (feedback). Output tidak dibandingkan dengan setpoint. Motor Stepper adalah contoh klasik sistem open-loop."},
+  {term:"Gearbox",abbr:"",def:"Rangkaian roda gigi yang memodifikasi kecepatan dan torsi output motor. Menurunkan kecepatan → meningkatkan torsi, sesuai prinsip konservasi energi."},
+  {term:"Spring Return",abbr:"",def:"Mekanisme pegas yang mengembalikan posisi aktuator (piston/tuas) ke posisi awal saat sumber energi (tekanan/arus) dihilangkan."},
+  {term:"Fluida Kerja",abbr:"",def:"Media yang digunakan dalam sistem hidrolik untuk mentransfer tenaga. Umumnya menggunakan oli mineral dengan viskositas tertentu untuk mengurangi gesekan dan korosi."},
+  {term:"Step Angle",abbr:"",def:"Sudut putaran per langkah pada motor stepper. Rumus: θ = 360° / total langkah per putaran. Stepper standar: 1.8° (200 step/rev)."},
+  {term:"Feedback Sensor",abbr:"",def:"Sensor (encoder, potensiometer, resolver) yang membaca kondisi aktual aktuator dan mengirim data ke kontroler untuk koreksi posisi/kecepatan."},
+  {term:"Lebar Pulsa",abbr:"Pulse Width",def:"Durasi waktu sinyal berada dalam kondisi HIGH (aktif) dalam satu periode. Pada servo RC, lebar pulsa menentukan sudut posisi motor."},
+  {term:"Tekanan Pompa",abbr:"",def:"Besar tekanan yang dihasilkan pompa hidrolik, diukur dalam Bar atau PSI. Semakin tinggi tekanan dan luas piston, semakin besar gaya yang dihasilkan (F = P × A)."}
+];
+
+/* ────────────────────────────────────────────
+   TOPIC CONTENT
+──────────────────────────────────────────── */
+const topics = {
+  motordc:{
+    icon:'🔄', title:'Motor DC — Rotasi Berkelanjutan',
+    accentColor:'var(--cyan)',
+    content: `
+    <!-- SIMULATION -->
+    <div class="sim-box">
+      <div class="sim-header">
+        <div class="sim-dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan-glow)"></div>
+        <div class="sim-dot" style="background:#FFB800;margin-left:4px;box-shadow:0 0 8px rgba(255,184,0,0.4)"></div>
+        <div class="sim-dot" style="background:#A8FF3E;margin-left:4px;box-shadow:0 0 8px rgba(168,255,62,0.4)"></div>
+        <div class="sim-title" style="margin-left:8px">⚡ SIMULASI MOTOR DC — KONTROL PWM</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas" style="min-height:180px" id="dc-canvas">
+          <svg width="320" height="160" viewBox="0 0 320 160">
+            <!-- Body motor -->
+            <rect x="110" y="50" width="100" height="60" rx="30" fill="#1A2236" stroke="#2A3A56" stroke-width="1.5"/>
+            <!-- Shaft -->
+            <rect x="205" y="74" width="40" height="12" rx="4" fill="#2A3A56" stroke="#3A4A66" stroke-width="1"/>
+            <!-- Fan blades group (will spin) -->
+            <g id="dc-fan" transform-origin="250 80" style="transform-origin:250px 80px">
+              <!-- Blade 1 -->
+              <ellipse cx="250" cy="80" rx="28" ry="8" fill="none" stroke="var(--cyan)" stroke-width="1.5" opacity="0.8"/>
+              <ellipse cx="250" cy="80" rx="8" ry="28" fill="none" stroke="var(--cyan)" stroke-width="1.5" opacity="0.6" transform="rotate(45,250,80)"/>
+              <ellipse cx="250" cy="80" rx="8" ry="28" fill="none" stroke="var(--cyan)" stroke-width="1.5" opacity="0.6" transform="rotate(-45,250,80)"/>
+              <!-- Hub -->
+              <circle cx="250" cy="80" r="7" fill="#0F1E30" stroke="var(--cyan)" stroke-width="1.5"/>
+              <circle cx="250" cy="80" r="3" fill="var(--cyan)"/>
+            </g>
+            <!-- Motor label -->
+            <text x="160" y="76" text-anchor="middle" fill="var(--cyan)" font-size="10" font-family="Space Mono" font-weight="700">MOTOR</text>
+            <text x="160" y="88" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="8" font-family="Space Mono">DC</text>
+            <!-- Wires -->
+            <line x1="110" y1="68" x2="60" y2="68" stroke="#3A4A66" stroke-width="1.5"/>
+            <line x1="110" y1="92" x2="60" y2="92" stroke="#3A4A66" stroke-width="1.5"/>
+            <!-- Battery -->
+            <rect x="30" y="58" width="30" height="44" rx="5" fill="#1A2236" stroke="#2A3A56" stroke-width="1.5"/>
+            <text x="45" y="83" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-family="Space Mono">12V</text>
+            <!-- PWM signal viz -->
+            <text x="160" y="130" text-anchor="middle" fill="rgba(255,255,255,0.25)" font-size="8" font-family="Plus Jakarta Sans">Kecepatan dikontrol oleh Duty Cycle PWM</text>
+            <!-- Rotation indicator -->
+            <text x="254" y="40" text-anchor="middle" fill="var(--cyan)" font-size="9" font-family="Space Mono" id="dc-rpm-text">0 RPM</text>
+          </svg>
+        </div>
+        <div class="ctrl-label">Duty Cycle PWM: <span class="ctrl-val" id="dc-val">0%</span></div>
+        <input type="range" id="dc-slider" min="0" max="100" value="0" oninput="updateDC(this.value)" style="--pct:0%">
+        <div class="sim-caption">Geser slider untuk mengatur kecepatan Motor DC melalui sinyal PWM. Semakin tinggi duty cycle, semakin cepat motor berputar.</div>
+      </div>
+    </div>
+    <!-- MATERI -->
+    <div class="mat-block">
+      <h3>Cara Kerja Motor DC</h3>
+      <p>Motor DC mengubah energi listrik menjadi energi mekanik (putaran). Prinsip kerjanya berdasarkan gaya Lorentz — arus listrik yang mengalir melalui kumparan di dalam medan magnet akan menghasilkan gaya putar (torsi).</p>
+    </div>
+    <div class="formula-block"><div class="f-label">TORSI vs KECEPATAN</div><div class="f-eq">Torsi ↑ → RPM ↓ &nbsp;|&nbsp; RPM ↑ → Torsi ↓</div><div class="f-note">Trade-off inheren pada motor DC: pada beban berat, motor melambat namun torsinya meningkat.</div></div>
+    <div class="mat-block">
+      <h3>Kontrol Kecepatan dengan PWM</h3>
+      <p>Kecepatan Motor DC dikontrol dengan memodulasi lebar pulsa sinyal digital (PWM). Duty cycle 100% = kecepatan penuh. Duty cycle 50% = kecepatan setengah. Ini lebih efisien daripada menurunkan tegangan secara langsung.</p>
+    </div>
+    <div class="comp-grid">
+      <div class="comp-row"><div class="comp-sym">DC</div><div class="comp-info"><div class="cn">Motor DC Brushed</div><div class="cd">Sederhana, murah, cocok untuk kipas, mobil RC, peralatan rumah</div></div></div>
+      <div class="comp-row"><div class="comp-sym">BLDC</div><div class="comp-info"><div class="cn">Motor DC Brushless (BLDC)</div><div class="cd">Lebih efisien, tahan lama, digunakan pada drone dan hard disk</div></div></div>
+    </div>
+    <div class="tip-row"><div class="tip-ico">💡</div><div class="tip-txt"><strong>Tips:</strong> Gunakan driver motor (L298N atau L293D) antara mikrokontroler dan motor DC. Jangan hubungkan motor langsung ke pin Arduino — arus motor dapat merusak chip.</div></div>
+    `
+  },
+  servo:{
+    icon:'🦾', title:'Motor Servo — Kendali Presisi Sudut',
+    accentColor:'var(--lime)',
+    content: `
+    <div class="sim-box">
+      <div class="sim-header">
+        <div class="sim-dot" style="background:var(--lime);box-shadow:0 0 8px rgba(168,255,62,0.4)"></div>
+        <div class="sim-title" style="margin-left:8px">🦾 SIMULASI SERVO — KONTROL SUDUT</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas" style="min-height:200px" id="servo-canvas">
+          <svg width="320" height="190" viewBox="0 0 320 190" id="servo-svg">
+            <!-- Servo body -->
+            <rect x="120" y="85" width="80" height="55" rx="8" fill="#1A2236" stroke="#2A3A56" stroke-width="1.5"/>
+            <rect x="128" y="130" width="10" height="14" rx="3" fill="#2A3A56"/>
+            <rect x="182" y="130" width="10" height="14" rx="3" fill="#2A3A56"/>
+            <!-- Servo horn pivot -->
+            <circle cx="160" cy="100" r="10" fill="#0F1E30" stroke="var(--lime)" stroke-width="1.5"/>
+            <!-- Servo arm (rotates) -->
+            <g id="servo-arm" style="transform-origin:160px 100px">
+              <rect x="160" y="93" width="55" height="14" rx="7" fill="#253040" stroke="var(--lime)" stroke-width="1.5"/>
+              <circle cx="210" cy="100" r="5" fill="var(--lime)" opacity="0.9"/>
+              <circle cx="210" cy="100" r="2" fill="#0B0F1A"/>
+            </g>
+            <circle cx="160" cy="100" r="5" fill="var(--lime)"/>
+            <!-- Label -->
+            <text x="160" y="160" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="8" font-family="Plus Jakarta Sans">SERVO MOTOR</text>
+            <!-- Angle arc indicator -->
+            <path id="servo-arc" d="M 185 100 A 25 25 0 0 1 185 100" fill="none" stroke="rgba(168,255,62,0.3)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <!-- Angle text -->
+            <text x="160" y="75" text-anchor="middle" fill="var(--lime)" font-size="12" font-family="Space Mono" font-weight="700" id="servo-angle-text">0°</text>
+            <!-- 0 ref line -->
+            <line x1="160" y1="100" x2="215" y2="100" stroke="rgba(168,255,62,0.15)" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="220" y="104" fill="rgba(168,255,62,0.4)" font-size="7">0°</text>
+            <!-- 180 ref -->
+            <line x1="160" y1="100" x2="105" y2="100" stroke="rgba(168,255,62,0.15)" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="85" y="104" fill="rgba(168,255,62,0.4)" font-size="7">180°</text>
+          </svg>
+        </div>
+        <div class="ctrl-label">Sudut Servo: <span class="ctrl-val" id="servo-val">0°</span></div>
+        <input type="range" id="servo-slider" min="0" max="180" value="0" oninput="updateServo(this.value)" style="--pct:0%">
+        <div class="sim-caption">Geser slider untuk mengubah posisi lengan servo secara real-time. Servo mengunci posisi tepat di sudut yang ditentukan.</div>
+      </div>
+    </div>
+    <div class="mat-block">
+      <h3>Sistem Closed-Loop Servo</h3>
+      <p>Motor Servo bekerja dalam sistem closed-loop. Di dalamnya terdapat motor DC kecil, gearbox untuk meningkatkan torsi, dan potensiometer atau encoder sebagai sensor posisi. Kontroler internal terus membandingkan posisi aktual dengan target, lalu mengoreksi secara otomatis.</p>
+    </div>
+    <div class="formula-block"><div class="f-label">SINYAL KONTROL SERVO (RC)</div><div class="f-eq">t = 1ms → 0° &nbsp;|&nbsp; t = 1.5ms → 90° &nbsp;|&nbsp; t = 2ms → 180°</div><div class="f-note">Servo dikontrol dengan sinyal PWM 50Hz (periode 20ms). Lebar pulsa 1–2 ms menentukan posisi sudut.</div></div>
+    <div class="mat-block">
+      <h3>Aplikasi Servo</h3>
+      <div class="comp-grid">
+        <div class="comp-row"><div class="comp-sym" style="font-size:16px;background:var(--lime-dim);border-color:rgba(168,255,62,0.2)">🤖</div><div class="comp-info"><div class="cn">Lengan Robot</div><div class="cd">Setiap sendi dikontrol oleh servo untuk presisi gerakan</div></div></div>
+        <div class="comp-row"><div class="comp-sym" style="font-size:16px;background:var(--lime-dim);border-color:rgba(168,255,62,0.2)">✈️</div><div class="comp-info"><div class="cn">Kendali Pesawat RC</div><div class="cd">Aileron, elevator, rudder semua digerakkan servo</div></div></div>
+        <div class="comp-row"><div class="comp-sym" style="font-size:16px;background:var(--lime-dim);border-color:rgba(168,255,62,0.2)">🚗</div><div class="comp-info"><div class="cn">Steering Mobil RC</div><div class="cd">Servo mengontrol arah kemudi dengan tepat</div></div></div>
+      </div>
+    </div>
+    <div class="tip-row" style="background:rgba(168,255,62,0.06);border-color:rgba(168,255,62,0.15)"><div class="tip-ico">⚡</div><div class="tip-txt" style="color:#C5E890"><strong>Perhatian:</strong> Servo memerlukan catu daya stabil 4.8–6V. Jangan menggerakkan servo secara mekanis saat motor belum aktif — dapat merusak gearbox internal.</div></div>
+    `
+  },
+  stepper:{
+    icon:'⚙️', title:'Motor Stepper — Pergerakan Berundak',
+    accentColor:'var(--amber)',
+    content: `
+    <div class="sim-box">
+      <div class="sim-header">
+        <div class="sim-dot" style="background:var(--amber);box-shadow:0 0 8px rgba(255,184,0,0.4)"></div>
+        <div class="sim-title" style="margin-left:8px">⚙ SIMULASI STEPPER — GERAK PER LANGKAH</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas" style="min-height:190px" id="step-canvas">
+          <svg width="320" height="180" viewBox="0 0 320 180" id="stepper-svg">
+            <!-- Gear ring -->
+            <circle cx="160" cy="90" r="58" fill="none" stroke="#1A2A3A" stroke-width="12"/>
+            <circle cx="160" cy="90" r="52" fill="#111827" stroke="#2A3A50" stroke-width="1"/>
+            <!-- Gear teeth (12 teeth) -->
+            <g id="stepper-gear" style="transform-origin:160px 90px">
+              <!-- Outer body -->
+              <circle cx="160" cy="90" r="50" fill="#151E2D" stroke="#243040" stroke-width="1.5"/>
+              <!-- Teeth -->
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(30,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(60,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(90,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(120,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(150,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(180,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(210,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(240,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(270,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(300,160,90)"/>
+              <rect x="154" y="33" width="12" height="14" rx="3" fill="#243040" stroke="var(--amber)" stroke-width="1" transform="rotate(330,160,90)"/>
+              <!-- Center details -->
+              <circle cx="160" cy="90" r="20" fill="#0B0F1A" stroke="#243040" stroke-width="1.5"/>
+              <!-- Position needle -->
+              <line x1="160" y1="90" x2="160" y2="52" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" id="step-needle"/>
+              <circle cx="160" cy="90" r="5" fill="var(--amber)"/>
+            </g>
+            <!-- Step counter display -->
+            <text x="160" y="160" text-anchor="middle" fill="var(--amber)" font-size="11" font-family="Space Mono" font-weight="700" id="step-counter">Langkah: 0 | Sudut: 0°</text>
+          </svg>
+        </div>
+        <div class="step-btns">
+          <button class="step-btn" onclick="stepMove(-1)" style="border-color:rgba(255,184,0,0.3);color:var(--amber)">◀ Step Kiri</button>
+          <button class="step-btn" onclick="stepMove(1)" style="border-color:rgba(255,184,0,0.3);color:var(--amber)">Step Kanan ▶</button>
+        </div>
+        <div class="sim-caption">Klik tombol untuk menggerakkan stepper satu langkah (15° per step). Perhatikan gerakan patah-patah yang terkontrol.</div>
+      </div>
+    </div>
+    <div class="mat-block">
+      <h3>Prinsip Motor Stepper</h3>
+      <p>Motor Stepper bergerak dalam langkah-langkah diskrit. Setiap pulsa elektrik yang diberikan ke kumparan (coil) menyebabkan rotor berputar tepat satu langkah sudut tertentu. Tidak ada sensor posisi yang dibutuhkan — kontroler cukup menghitung jumlah langkah.</p>
+    </div>
+    <div class="formula-block"><div class="f-label">SUDUT PER LANGKAH</div><div class="f-eq">θ = 360° / N</div><div class="f-note">N = jumlah langkah per putaran. Stepper standar: N=200, θ=1.8°/step. Simulasi ini: N=24, θ=15°/step.</div></div>
+    <div class="mat-block">
+      <h3>Holding Torque</h3>
+      <p>Keunggulan utama Motor Stepper: saat tidak ada sinyal gerak, kumparan tetap diberi tegangan sehingga motor mengunci posisinya. Ini disebut holding torque. Motor tidak bisa bergerak sendiri tanpa sinyal driver.</p>
+    </div>
+    <div class="tip-row" style="background:rgba(255,184,0,0.06);border-color:rgba(255,184,0,0.15)"><div class="tip-ico">⚠️</div><div class="tip-txt" style="color:#FFD87A"><strong>Catatan:</strong> Motor Stepper bisa melewatkan langkah (step skipping) jika diberi beban terlalu berat atau digerakkan terlalu cepat. Gunakan driver khusus seperti A4988 atau DRV8825.</div></div>
+    `
+  },
+  pneumatik:{
+    icon:'💨', title:'Pneumatik & Solenoid — Aktuator Linear Cepat',
+    accentColor:'var(--red)',
+    content: `
+    <div class="sim-box">
+      <div class="sim-header">
+        <div class="sim-dot" style="background:var(--red);box-shadow:0 0 8px rgba(255,76,106,0.4)"></div>
+        <div class="sim-title" style="margin-left:8px">💨 SIMULASI PNEUMATIK — KATUP SOLENOID</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas" style="min-height:180px" id="pneu-canvas">
+          <svg width="320" height="170" viewBox="0 0 320 170" id="pneu-svg">
+            <!-- Cylinder body -->
+            <rect x="60" y="65" width="160" height="40" rx="4" fill="#1A2236" stroke="#2A3A56" stroke-width="1.5"/>
+            <!-- End cap left -->
+            <rect x="52" y="60" width="14" height="50" rx="5" fill="#243040" stroke="#3A4A60" stroke-width="1.5"/>
+            <!-- End cap right -->
+            <rect x="214" y="60" width="14" height="50" rx="5" fill="#243040" stroke="#3A4A60" stroke-width="1.5"/>
+            <!-- Piston -->
+            <rect id="pneu-piston" x="88" y="68" width="16" height="34" rx="3" fill="#253545" stroke="#3A5060" stroke-width="1.5"/>
+            <!-- Piston rod -->
+            <rect id="pneu-rod" x="104" y="77" width="60" height="16" rx="3" fill="#1E2D40" stroke="#2A3D50" stroke-width="1.5"/>
+            <!-- Rod end -->
+            <circle id="pneu-end" cx="168" cy="85" r="10" fill="#1A2A3A" stroke="#2A3D50" stroke-width="1.5"/>
+            <!-- Spring indicator -->
+            <text x="175" y="62" fill="rgba(255,76,106,0.4)" font-size="8" font-family="Space Mono">spring →</text>
+            <!-- Air port left -->
+            <rect x="72" y="55" width="12" height="8" rx="2" fill="#1E2D40" stroke="#2A3D50" stroke-width="1"/>
+            <text x="78" y="53" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="7">P1</text>
+            <!-- Solenoid symbol -->
+            <rect x="240" y="60" width="50" height="50" rx="6" fill="#1A2236" stroke="#3A4A60" stroke-width="1.5"/>
+            <rect x="248" y="70" width="34" height="6" rx="2" fill="#253545"/>
+            <rect x="248" y="80" width="34" height="6" rx="2" fill="#253545"/>
+            <rect x="248" y="90" width="34" height="6" rx="2" fill="#253545"/>
+            <text x="265" y="122" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="7.5" font-family="Plus Jakarta Sans">SOLENOID</text>
+            <!-- Connecting pipe -->
+            <line x1="228" y1="85" x2="240" y2="85" stroke="#2A3D50" stroke-width="2" stroke-dasharray="3,2"/>
+            <!-- Air flow arrows (animated) -->
+            <g id="pneu-airflow" opacity="0">
+              <text x="85" y="42" fill="var(--red)" font-size="9" text-anchor="middle">→</text>
+              <text x="95" y="42" fill="var(--red)" font-size="9" text-anchor="middle">→</text>
+              <text x="105" y="42" fill="var(--red)" font-size="9" text-anchor="middle">→</text>
+            </g>
+            <!-- Status text -->
+            <text x="160" y="150" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9" font-family="Plus Jakarta Sans" id="pneu-status">Katup Tertutup — Piston pada posisi mundur</text>
+          </svg>
+        </div>
+        <button class="valve-btn" id="valve-btn" onmousedown="activateValve(true)" onmouseup="activateValve(false)" ontouchstart="activateValve(true)" ontouchend="activateValve(false)">
+          🔴 Tekan &amp; Tahan → Aktifkan Katup
+        </button>
+        <div class="sim-caption">Tekan dan tahan tombol untuk mengaktifkan katup solenoid. Lepaskan untuk spring return (kembali otomatis).</div>
+      </div>
+    </div>
+    <div class="mat-block">
+      <h3>Sistem Pneumatik</h3>
+      <p>Sistem pneumatik menggunakan udara bertekanan (compressed air) sebagai media penggerak. Kompresor memampatkan udara, disimpan dalam tangki, lalu disalurkan ke silinder melalui katup solenoid yang dikendalikan secara elektris.</p>
+    </div>
+    <div class="mat-block">
+      <h3>Cara Kerja Solenoid Valve</h3>
+      <p>Katup solenoid adalah elektrovalve — saat kumparan dialiri arus listrik, inti besi tertarik oleh magnet dan membuka jalur udara. Saat arus dimatikan, pegas mengembalikan inti ke posisi menutup (normally closed).</p>
+    </div>
+    <div class="comp-grid">
+      <div class="comp-row"><div class="comp-sym" style="color:var(--red);background:var(--red-dim);border-color:rgba(255,76,106,0.2)">5/2</div><div class="comp-info"><div class="cn">Katup 5/2 (5 Port, 2 Posisi)</div><div class="cd">Kontrol silinder double-acting (maju-mundur aktif)</div></div></div>
+      <div class="comp-row"><div class="comp-sym" style="color:var(--red);background:var(--red-dim);border-color:rgba(255,76,106,0.2)">3/2</div><div class="comp-info"><div class="cn">Katup 3/2 (Spring Return)</div><div class="cd">Silinder single-acting, kembali otomatis via pegas</div></div></div>
+    </div>
+    <div class="tip-row" style="background:rgba(255,76,106,0.06);border-color:rgba(255,76,106,0.2)"><div class="tip-ico">⚡</div><div class="tip-txt" style="color:#FFB0BC"><strong>Keunggulan Pneumatik:</strong> Gerakan sangat cepat, komponen ringan, tidak ada risiko kebocoran oli. Cocok untuk mesin pengemasan, pick-and-place, dan otomasi pabrik ringan.</div></div>
+    `
+  },
+  hidrolik:{
+    icon:'🔱', title:'Sistem Hidrolik — Tenaga Masif',
+    accentColor:'var(--violet)',
+    content: `
+    <div class="sim-box">
+      <div class="sim-header">
+        <div class="sim-dot" style="background:var(--violet);box-shadow:0 0 8px rgba(192,132,252,0.4)"></div>
+        <div class="sim-title" style="margin-left:8px">🔱 SIMULASI HIDROLIK — ANGKAT BEBAN</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas" style="min-height:200px" id="hyd-canvas">
+          <svg width="320" height="190" viewBox="0 0 320 190" id="hyd-svg">
+            <!-- Ground line -->
+            <line x1="40" y1="175" x2="280" y2="175" stroke="#2A3A50" stroke-width="2"/>
+            <!-- Cylinder body -->
+            <rect x="130" y="100" width="60" height="75" rx="4" fill="#1A2236" stroke="#2A3A56" stroke-width="1.5"/>
+            <!-- Cylinder cap bottom -->
+            <rect x="124" y="168" width="72" height="10" rx="3" fill="#243040" stroke="#3A4A60" stroke-width="1.5"/>
+            <!-- Oil fill indicator -->
+            <rect x="132" y="120" width="56" height="50" rx="2" fill="rgba(192,132,252,0.08)" id="hyd-oil"/>
+            <!-- Piston rod -->
+            <rect x="150" y="30" width="20" height="80" rx="3" fill="#1E2D40" stroke="#2A3D50" stroke-width="1.5" id="hyd-rod"/>
+            <!-- Load/Block -->
+            <rect id="hyd-load" x="120" y="10" width="80" height="28" rx="5" fill="#1A2236" stroke="#3A4A60" stroke-width="1.5"/>
+            <text id="hyd-load-txt" x="160" y="28" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-family="Space Mono">🏋️ BEBAN BERAT</text>
+            <!-- Hose -->
+            <path d="M 60 175 Q 60 130 130 130" fill="none" stroke="#2A3A50" stroke-width="3"/>
+            <!-- Pump -->
+            <rect x="30" y="155" width="40" height="25" rx="5" fill="#1A2236" stroke="#243040" stroke-width="1.5"/>
+            <text x="50" y="170" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="7" font-family="Space Mono">POMPA</text>
+            <!-- Pressure indicator -->
+            <text id="hyd-pressure-txt" x="50" y="150" text-anchor="middle" fill="var(--violet)" font-size="9" font-family="Space Mono">0 Bar</text>
+            <!-- Force arrows -->
+            <g id="hyd-force" opacity="0">
+              <line x1="160" y1="135" x2="160" y2="115" stroke="var(--violet)" stroke-width="2" marker-end="url(#arr)"/>
+              <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--violet)"/></marker></defs>
+            </g>
+            <!-- Status text -->
+            <text x="200" y="145" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8" font-family="Plus Jakarta Sans" id="hyd-status">Tekanan: 0 Bar</text>
+          </svg>
+        </div>
+        <div class="ctrl-label">Tekanan Pompa: <span class="ctrl-val" id="hyd-val">0 Bar</span></div>
+        <input type="range" id="hyd-slider" min="0" max="200" value="0" oninput="updateHyd(this.value)" style="--pct:0%;accent-color:var(--violet)">
+        <button class="lift-btn" id="lift-btn" onclick="liftLoad()" style="border-color:rgba(192,132,252,0.3);color:var(--violet)">
+          🏋️ Angkat Beban Berat
+        </button>
+        <div class="sim-caption">Atur tekanan pompa terlebih dahulu, lalu klik Angkat. Semakin tinggi tekanan, semakin besar gaya dorong (F = P × A).</div>
+      </div>
+    </div>
+    <div class="mat-block">
+      <h3>Prinsip Hidrolik (Hukum Pascal)</h3>
+      <p>Sistem hidrolik memanfaatkan Hukum Pascal: tekanan yang diberikan pada fluida tertutup akan diteruskan ke semua arah dengan besar yang sama. Dengan memperbesar luas piston, gaya yang dihasilkan dapat dilipatgandakan secara dramatis.</p>
+    </div>
+    <div class="formula-block"><div class="f-label">GAYA HIDROLIK</div><div class="f-eq">F = P × A</div><div class="f-note">F = gaya (N), P = tekanan (Pa), A = luas penampang piston (m²). Sistem 200 bar + piston 0.01 m² → F = 200.000 N = 20 ton!</div></div>
+    <div class="mat-block">
+      <h3>Hidrolik vs Pneumatik</h3>
+      <div class="comp-grid">
+        <div class="comp-row"><div class="comp-sym" style="font-size:14px;background:var(--violet-dim);border-color:rgba(192,132,252,0.2)">🏋️</div><div class="comp-info"><div class="cn">Hidrolik — Gaya Super Besar</div><div class="cd">Excavator, crane, mesin press ribuan ton</div></div></div>
+        <div class="comp-row"><div class="comp-sym" style="font-size:14px;background:var(--red-dim);border-color:rgba(255,76,106,0.2)">💨</div><div class="comp-info"><div class="cn">Pneumatik — Gerakan Cepat & Ringan</div><div class="cd">Robot industri ringan, mesin pengemasan, otomasi</div></div></div>
+      </div>
+    </div>
+    <div class="tip-row" style="background:rgba(192,132,252,0.06);border-color:rgba(192,132,252,0.2)"><div class="tip-ico">⚠️</div><div class="tip-txt" style="color:#E0C8FF"><strong>Perhatian Keselamatan:</strong> Sistem hidrolik bertekanan tinggi (>200 bar) sangat berbahaya jika bocor. Selalu gunakan selang dan fitting yang sesuai rating tekanan, dan lakukan pemeliharaan berkala.</div></div>
+    `
+  }
+};
+
+/* ────────────────────────────────────────────
+   STATE
+──────────────────────────────────────────── */
+let currentQ=0, answers=[], shuffled=[];
+let dcAnimFrame=null, dcAngle=0, dcSpeed=0;
+let stepAngle=0, stepCount=0;
+let hydLifting=false, hydLiftY=30;
+
+/* ────────────────────────────────────────────
+   NAVIGATION
+──────────────────────────────────────────── */
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='quiz'){
+    document.getElementById('quiz-start').style.display='block';
+    document.getElementById('quiz-game').style.display='none';
+    document.getElementById('quiz-result').style.display='none';
+  }
+}
+
+function switchFTab(btn, id){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ftab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+/* ────────────────────────────────────────────
+   TOPIC DETAIL
+──────────────────────────────────────────── */
+function openTopic(id){
+  const t = topics[id]; if(!t) return;
+  const navBtns = document.querySelectorAll('.nav-btn');
+  showPage('materi', navBtns[1]);
+  document.getElementById('materi-list').style.display='none';
+  const dv = document.getElementById('topic-detail-view');
+  dv.style.display='block';
+  dv.scrollTop=0;
+  document.getElementById('topic-content').innerHTML=`
+    <div class="topic-header">
+      <div class="th-icon">${t.icon}</div>
+      <div><h2>${t.title}</h2><div class="th-sub">Klik simulasi di bawah untuk belajar interaktif</div></div>
+    </div>
+    ${t.content}
+  `;
+  // Init simulations after render
+  setTimeout(()=>{
+    if(id==='motordc') initDC();
+    if(id==='stepper') initStepper();
+    if(id==='hidrolik') initHyd();
+  }, 50);
+}
+
+function closeTopic(){
+  stopDC();
+  document.getElementById('materi-list').style.display='block';
+  document.getElementById('topic-detail-view').style.display='none';
+}
+
+/* ────────────────────────────────────────────
+   SIMULATION: MOTOR DC
+──────────────────────────────────────────── */
+function initDC(){
+  dcAngle=0; dcSpeed=0;
+  const slider = document.getElementById('dc-slider');
+  if(slider){ slider.value=0; updateSliderBg(slider, 0, 100); }
+  animateDC();
+}
+function stopDC(){ if(dcAnimFrame){ cancelAnimationFrame(dcAnimFrame); dcAnimFrame=null; } }
+function updateDC(val){
+  dcSpeed = val/100;
+  updateSliderBg(document.getElementById('dc-slider'), val, 100);
+  document.getElementById('dc-val').textContent = val+'%';
+  const rpm = Math.round(val * 30); // max ~3000 RPM
+  const txt = document.getElementById('dc-rpm-text');
+  if(txt) txt.textContent = rpm+' RPM';
+}
+function animateDC(){
+  dcAnimFrame = requestAnimationFrame(animateDC);
+  if(dcSpeed <= 0) return;
+  dcAngle += dcSpeed * 8;
+  const fan = document.getElementById('dc-fan');
+  if(fan) fan.style.transform = `rotate(${dcAngle}deg)`;
+}
+
+/* ────────────────────────────────────────────
+   SIMULATION: SERVO
+──────────────────────────────────────────── */
+function updateServo(val){
+  updateSliderBg(document.getElementById('servo-slider'), val, 180);
+  document.getElementById('servo-val').textContent = val+'°';
+  const arm = document.getElementById('servo-arm');
+  if(arm) arm.style.transform = `rotate(-${val}deg)`;
+  const txt = document.getElementById('servo-angle-text');
+  if(txt) txt.textContent = val+'°';
+  // Update arc
+  const arc = document.getElementById('servo-arc');
+  if(arc && val>0){
+    const rad = val * Math.PI / 180;
+    const r = 25, cx=160, cy=100;
+    const ex = cx + r * Math.cos(-rad);
+    const ey = cy + r * Math.sin(-rad);
+    const lg = val > 180 ? 1 : 0;
+    arc.setAttribute('d', `M ${cx+r} ${cy} A ${r} ${r} 0 ${lg} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+  } else if(arc){ arc.setAttribute('d','M 185 100 A 25 25 0 0 1 185 100'); }
+}
+
+/* ────────────────────────────────────────────
+   SIMULATION: STEPPER
+──────────────────────────────────────────── */
+function initStepper(){ stepAngle=0; stepCount=0; renderStepper(); }
+function stepMove(dir){
+  stepAngle += dir * 15;
+  stepCount += dir;
+  const gear = document.getElementById('stepper-gear');
+  if(gear){
+    // Snap animation
+    gear.style.transition='transform 0.15s cubic-bezier(.4,0,.2,1)';
+    gear.style.transform = `rotate(${stepAngle}deg)`;
+  }
+  const needle = document.getElementById('step-needle');
+  if(needle){
+    const rad = (stepAngle - 90) * Math.PI / 180;
+    const r = 38, cx=160, cy=90;
+    const ex = cx + r * Math.cos(rad);
+    const ey = cy + r * Math.sin(rad);
+    needle.setAttribute('x2', ex.toFixed(1));
+    needle.setAttribute('y2', ey.toFixed(1));
+  }
+  renderStepper();
+}
+function renderStepper(){
+  const ctr = document.getElementById('step-counter');
+  if(ctr){
+    const normAngle = ((stepAngle % 360) + 360) % 360;
+    ctr.textContent = `Langkah: ${stepCount} | Sudut: ${normAngle.toFixed(0)}°`;
+  }
+}
+
+/* ────────────────────────────────────────────
+   SIMULATION: PNEUMATIK
+──────────────────────────────────────────── */
+function activateValve(active){
+  const btn = document.getElementById('valve-btn');
+  const piston = document.getElementById('pneu-piston');
+  const rod = document.getElementById('pneu-rod');
+  const end = document.getElementById('pneu-end');
+  const status = document.getElementById('pneu-status');
+  const airflow = document.getElementById('pneu-airflow');
+  const solenoidDots = document.querySelectorAll('#pneu-svg rect[fill="#253545"]');
+
+  if(active){
+    if(btn){ btn.classList.add('active'); btn.textContent='🟢 Katup AKTIF — Piston Maju'; }
+    if(piston){ piston.style.transition='x 0.2s ease'; piston.setAttribute('x','148'); }
+    if(rod){ rod.style.transition='x 0.2s ease, width 0.2s ease'; rod.setAttribute('x','164'); rod.setAttribute('width','40'); }
+    if(end){ end.style.transition='cx 0.2s ease'; end.setAttribute('cx','208'); }
+    if(status) status.textContent='⚡ Katup Terbuka — Udara Masuk — Piston MAJU';
+    if(airflow){ airflow.style.opacity='1'; }
+    solenoidDots.forEach(d=>{ d.setAttribute('fill','rgba(255,76,106,0.3)'); d.setAttribute('stroke','rgba(255,76,106,0.5)'); });
+  } else {
+    if(btn){ btn.classList.remove('active'); btn.innerHTML='🔴 Tekan &amp; Tahan → Aktifkan Katup'; }
+    if(piston){ piston.style.transition='x 0.35s ease'; piston.setAttribute('x','88'); }
+    if(rod){ rod.style.transition='x 0.35s ease, width 0.35s ease'; rod.setAttribute('x','104'); rod.setAttribute('width','60'); }
+    if(end){ end.style.transition='cx 0.35s ease'; end.setAttribute('cx','168'); }
+    if(status) status.textContent='Katup Tertutup — Spring Return — Piston MUNDUR';
+    if(airflow){ airflow.style.opacity='0'; }
+    solenoidDots.forEach(d=>{ d.setAttribute('fill','#253545'); d.setAttribute('stroke','none'); });
+  }
+}
+
+/* ────────────────────────────────────────────
+   SIMULATION: HIDROLIK
+──────────────────────────────────────────── */
+function initHyd(){ hydLiftY=30; hydLifting=false; }
+function updateHyd(val){
+  updateSliderBg(document.getElementById('hyd-slider'), val, 200);
+  document.getElementById('hyd-val').textContent = val+' Bar';
+  const txt = document.getElementById('hyd-pressure-txt');
+  if(txt) txt.textContent = val+' Bar';
+  const force = document.getElementById('hyd-force');
+  if(force) force.style.opacity = val > 50 ? '1' : '0';
+}
+function liftLoad(){
+  const slider = document.getElementById('hyd-slider');
+  const pressure = parseInt(slider ? slider.value : 0);
+  if(pressure < 20){
+    const stat = document.getElementById('hyd-status');
+    if(stat) stat.textContent='⚠ Tekanan terlalu rendah! Naikkan tekanan pompa dulu.';
+    return;
+  }
+  const rod = document.getElementById('hyd-rod');
+  const load = document.getElementById('hyd-load');
+  const loadTxt = document.getElementById('hyd-load-txt');
+  const stat = document.getElementById('hyd-status');
+  // Speed proportional to pressure
+  const speed = pressure / 200; // 0..1
+  const targetY = Math.max(2, 30 - Math.round(pressure * 0.12));
+  if(stat) stat.textContent=`⬆ Mengangkat... Gaya: ${Math.round(pressure*0.01*0.05*1000)} kN`;
+  const duration = Math.round(800 / speed);
+  if(rod){ rod.style.transition=`y ${duration}ms ease`; rod.setAttribute('y', targetY); rod.setAttribute('height', 80-(30-targetY)); }
+  if(load){ load.style.transition=`y ${duration}ms ease`; load.setAttribute('y', targetY-18); }
+  setTimeout(()=>{
+    if(stat) stat.textContent=`✅ Terangkat! Tekanan: ${pressure} Bar | Estimasi Gaya: ${Math.round(pressure*0.5)} kN`;
+    setTimeout(()=>{
+      if(rod){ rod.style.transition='y 0.6s ease'; rod.setAttribute('y', 30); rod.setAttribute('height','80'); }
+      if(load){ load.style.transition='y 0.6s ease'; load.setAttribute('y', 10); }
+      if(stat) stat.textContent=`Silinder kembali. Siap untuk angkatan berikutnya.`;
+    }, 1500);
+  }, duration+100);
+}
+
+/* ────────────────────────────────────────────
+   QUIZ
+──────────────────────────────────────────── */
+function startQuiz(){
+  shuffled = quizData.map((_,i)=>i).sort(()=>Math.random()-.5);
+  answers = new Array(quizData.length).fill(-1);
+  currentQ = 0;
+  document.getElementById('quiz-start').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-game').style.display='block';
+  renderQ();
+}
+function renderQ(){
+  const qi = shuffled[currentQ];
+  const q = quizData[qi];
+  document.getElementById('q-num').textContent = `SOAL ${currentQ+1} / 10`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('qprogress').style.width = ((currentQ+1)/10*100)+'%';
+  const opts = document.getElementById('q-opts'); opts.innerHTML='';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn = document.createElement('button');
+    btn.className='q-opt';
+    if(answers[currentQ]===i){ btn.classList.add(i===q.ans?'correct':'wrong'); }
+    else if(answers[currentQ]!==-1 && i===q.ans){ btn.classList.add('correct'); }
+    btn.innerHTML=`<span class="opt-circle">${letters[i]}</span>${o}`;
+    btn.onclick=()=>selectAns(i);
+    opts.appendChild(btn);
+  });
+  const fb = document.getElementById('q-feedback');
+  if(answers[currentQ]!==-1){ fb.style.display='block'; document.getElementById('feedback-text').innerHTML=q.exp; }
+  else{ fb.style.display='none'; }
+  document.getElementById('btn-prev').style.display = currentQ>0?'inline-flex':'none';
+  document.getElementById('btn-next').textContent = currentQ<9 ? 'Berikutnya →' : 'Lihat Hasil 🏆';
+}
+function selectAns(i){ if(answers[currentQ]!==-1)return; answers[currentQ]=i; renderQ(); }
+function nextQ(){ if(currentQ<9){ currentQ++; renderQ(); } else{ showResult(); } }
+function prevQ(){ if(currentQ>0){ currentQ--; renderQ(); } }
+function showResult(){
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  let correct=0;
+  answers.forEach((a,i)=>{ const qi=shuffled[i]; if(a===quizData[qi].ans) correct++; });
+  const score = correct*10;
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-benar').textContent = correct;
+  document.getElementById('r-salah').textContent = 10-correct;
+  document.getElementById('r-msg').textContent = score>=80
+    ? '🎉 Luar biasa! Kamu menguasai materi aktuator dengan sangat baik. Teruskan semangatmu!'
+    : score>=60 ? '👍 Bagus! Beberapa topik masih perlu diperdalam. Baca ulang materi yang kurang.'
+    : '📚 Jangan menyerah! Pelajari ulang materi aktuator dari awal, lalu coba quiz lagi.';
+}
+
+/* ────────────────────────────────────────────
+   GLOSSARY
+──────────────────────────────────────────── */
+function buildGlossary(filter=''){
+  const list = document.getElementById('glossary-list');
+  list.innerHTML='';
+  const lf = filter.toLowerCase();
+  glossaryData.filter(g=>g.term.toLowerCase().includes(lf)||g.abbr.toLowerCase().includes(lf)||g.def.toLowerCase().includes(lf)).forEach(g=>{
+    const div = document.createElement('div'); div.className='glos-item';
+    div.innerHTML=`<div class="gi-head"><div class="gi-term">${g.term}${g.abbr?` <span class="gi-abbr">${g.abbr}</span>`:''}</div><div class="gi-arrow">›</div></div><div class="gi-def">${g.def}</div>`;
+    div.onclick=()=>{ div.classList.toggle('open'); };
+    list.appendChild(div);
+  });
+}
+function filterGlos(val){ buildGlossary(val); }
+buildGlossary();
+
+/* ────────────────────────────────────────────
+   UTILS
+──────────────────────────────────────────── */
+function updateSliderBg(el, val, max){
+  const pct = (val/max*100).toFixed(1)+'%';
+  el.style.setProperty('--pct', pct);
+}
+
+// Start DC animation loop immediately
+animateDC();
+</script>
+</body>
+</html>
